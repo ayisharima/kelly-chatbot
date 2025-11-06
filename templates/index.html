@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with Kelly - The AI Scientist</title>
+    <style>
+        /* --- Google Font Import --- */
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;700&display=swap');
+
+        /* --- Main Body & Background --- */
+        body {
+            font-family: 'Cormorant Garamond', serif; /* Elegant, poetic font */
+            background-color: #1a1a2e; /* Deep navy blue background */
+            color: #e0e0e0; /* Soft white text for readability */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Chat Container: The main window --- */
+        #chat-container {
+            width: 100%;
+            max-width: 750px;
+            height: 80vh;
+            background-color: #162447; /* Slightly lighter navy for contrast */
+            border: 1px solid #1f4068; /* Subtle blue border */
+            border-radius: 10px; /* Rounded corners */
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); /* Deeper shadow for a "floating" effect */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* Subtle animation for a "breathing" effect */
+            animation: pulse-glow 5s infinite alternate;
+        }
+
+        /* --- Title Header --- */
+        #header {
+            padding: 15px 20px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid #1f4068;
+            text-align: center;
+        }
+        #header h1 {
+            margin: 0;
+            font-size: 1.5em;
+            font-weight: 400;
+            color: #e43f5a; /* A splash of color for the name */
+            letter-spacing: 2px;
+        }
+        #header span {
+            font-size: 0.8em;
+            color: #a0a0a0;
+        }
+
+
+        /* --- Chat Box: Where messages appear --- */
+        #chat-box {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            /* Custom scrollbar for aesthetics */
+            scrollbar-width: thin;
+            scrollbar-color: #1f4068 #162447;
+        }
+
+        /* --- Message Styling --- */
+        .message {
+            margin-bottom: 20px;
+            line-height: 1.7;
+            max-width: 85%;
+        }
+
+        .message b { /* Styling for "Kelly:" and "You:" labels */
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* --- User's Message --- */
+        .message.user {
+            margin-left: auto; /* Aligns user message to the right */
+            text-align: right;
+            color: #b8c1ec;
+        }
+
+        /* --- Kelly's Poetic Response --- */
+        .message.kelly {
+            background-color: rgba(0, 0, 0, 0.15); /* Translucent background */
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #e43f5a; /* Accent line */
+            color: #ffffff;
+        }
+        
+        .message.kelly pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: inherit;
+            font-size: 1.1em; /* Make the poem slightly larger */
+            margin: 0;
+        }
+
+
+        /* --- Input Area at the bottom --- */
+        #input-area {
+            display: flex;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid #1f4068;
+        }
+
+        #user-input {
+            flex-grow: 1;
+            border: 1px solid #1f4068;
+            padding: 12px;
+            font-size: 1em;
+            font-family: inherit;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            border-radius: 5px;
+        }
+
+        #user-input::placeholder {
+            color: #777;
+        }
+
+        #send-button {
+            background-color: #e43f5a; /* Accent color */
+            color: white;
+            border: none;
+            padding: 0 25px;
+            margin-left: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        #send-button:hover {
+            background-color: #b32e42; /* Darker shade on hover */
+        }
+
+        /* --- Keyframe Animation for the gentle glow --- */
+        @keyframes pulse-glow {
+            from {
+                box-shadow: 0 4px 20px rgba(228, 63, 90, 0.1);
+            }
+            to {
+                box-shadow: 0 4px 35px rgba(228, 63, 90, 0.3);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <!-- This is the new header section -->
+        <div id="header">
+            <h1>KELLY</h1>
+            <span>The AI Scientist</span>
+        </div>
+        
+        <!-- Chat messages will appear here -->
+        <div id="chat-box">
+            <div class="message kelly"><b>Kelly:</b><pre>State your hypothesis. Provide your data. I am listening.</pre></div>
+        </div>
+
+        <!-- The input area at the bottom -->
+        <div id="input-area">
+            <input type="text" id="user-input" placeholder="Pose your query...">
+            <button id="send-button">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+
+        async function getKellyResponse() {
+            const userText = userInput.value;
+            if (userText.trim() === '') return;
+
+            // Display user message
+            chatBox.innerHTML += `<div class="message user"><b>You:</b><br>${userText}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight; // Scroll after adding user message
+
+            // Show a "Kelly is typing..." indicator (optional, but nice)
+            chatBox.innerHTML += `<div class="message kelly typing-indicator"><b>Kelly:</b><br><pre>...</pre></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Fetch response from our Flask backend
+            const response = await fetch(`/get_response?msg=${encodeURIComponent(userText)}`);
+            const kellyText = await response.text();
+            
+            // Remove the typing indicator
+            const typingIndicator = document.querySelector('.typing-indicator');
+            if(typingIndicator) {
+                typingIndicator.remove();
+            }
+
+            // Display Kelly's final response
+            chatBox.innerHTML += `<div class="message kelly"><b>Kelly:</b><br>${kellyText}</div>`;
+
+            // Clear input and scroll down
+            userInput.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        sendButton.addEventListener('click', getKellyResponse);
+        userInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                getKellyResponse();
+            }
+        });
+    </script>
+</body>
+</html>
